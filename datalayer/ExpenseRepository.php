@@ -3,6 +3,7 @@
 *******************************************************************
 ExpenseRepository.php
 Query and persistence for the EXPENSE table.
+2026-12-10	Artist search matches the expense product's artist.
 *******************************************************************
 */
 
@@ -43,7 +44,7 @@ class ExpenseRepository
 	 * If id is set, only the primary key is used (legacy getExpense behavior).
 	 *
 	 * Supported keys: id, expenseDate, expenseYear, startDate, endDate, description,
-	 * fuzzyName, expenseAmount, tourId, excludeTourId, productId, vendorId,
+	 * fuzzyName, expenseAmount, tourId, excludeTourId, productId, artistId, vendorId,
 	 * vendorUnassigned, taxCategoryId, taxCategoryUnassigned, categoryIds,
 	 * performanceRelated, performanceCategoryId
 	 *
@@ -126,6 +127,13 @@ class ExpenseRepository
 		) {
 			$sql .= ' AND PRODUCT_ID = :productId';
 			$params[':productId'] = (int) $criteria['productId'];
+		}
+
+		if (!empty($criteria['artistId'])) {
+			$sql .= ' AND EXISTS(SELECT * FROM PRODUCT
+			              WHERE PRODUCT.PRODUCT_ID = EXPENSE.PRODUCT_ID
+			                AND PRODUCT.ARTIST_ID = :artistId)';
+			$params[':artistId'] = (int) $criteria['artistId'];
 		}
 
 		if (!empty($criteria['vendorUnassigned'])) {
