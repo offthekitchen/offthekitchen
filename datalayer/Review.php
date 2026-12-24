@@ -21,6 +21,7 @@ class Review
 	public ?int $artistId = null;
 	public ?int $cdId = null;
 	public ?int $songId = null;
+	public ?int $productId = null;
 	public ?int $rating = null;
 	public ?bool $performanceRelated = null;
 	public ?bool $general = null;
@@ -48,6 +49,9 @@ class Review
 			: null;
 		$entity->songId = isset($row['SONG_ID']) && $row['SONG_ID'] !== null && $row['SONG_ID'] !== ''
 			? (int) $row['SONG_ID']
+			: null;
+		$entity->productId = isset($row['PRODUCT_ID']) && $row['PRODUCT_ID'] !== null && $row['PRODUCT_ID'] !== ''
+			? (int) $row['PRODUCT_ID']
 			: null;
 		$entity->rating = isset($row['RATING']) && $row['RATING'] !== null && $row['RATING'] !== ''
 			? (int) $row['RATING']
