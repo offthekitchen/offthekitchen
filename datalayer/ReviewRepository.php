@@ -14,7 +14,7 @@ class ReviewRepository
 {
 	private const SELECT_COLUMNS = 'REVIEW_ID, REVIEW_TEXT, REVIEW_EXCERPT, REVIEW_AUTHOR,
 		REVIEW_SOURCE, REVIEW_DATE, REVIEW_URL, INTERNAL_REVIEW_URL, ARTIST_ID, CD_ID,
-		SONG_ID, RATING, PERFORMANCE_RELATED, GENERAL, LAST_UPDATE';
+		SONG_ID, PRODUCT_ID, RATING, PERFORMANCE_RELATED, GENERAL, LAST_UPDATE';
 
 	private PDO $db;
 
@@ -44,7 +44,7 @@ class ReviewRepository
 	 * If id is set, only the primary key is used (legacy getReview behavior).
 	 *
 	 * Supported keys: id, text, excerpt, author, source, reviewDate, url,
-	 * internalReviewUrl, artistId, cdId, songId, rating, performanceRelated,
+	 * internalReviewUrl, artistId, cdId, songId, productId, rating, performanceRelated,
 	 * general, orderBy (date|rating)
 	 *
 	 * @return Review[]
@@ -116,6 +116,11 @@ class ReviewRepository
 			$params[':songId'] = (int) $criteria['songId'];
 		}
 
+		if (!empty($criteria['productId'])) {
+			$sql .= ' AND PRODUCT_ID = :productId';
+			$params[':productId'] = (int) $criteria['productId'];
+		}
+
 		if (!empty($criteria['rating'])) {
 			$sql .= ' AND RATING = :rating';
 			$params[':rating'] = (int) $criteria['rating'];
@@ -148,11 +153,11 @@ class ReviewRepository
 		$sql = 'INSERT INTO REVIEW (
 		            REVIEW_TEXT, REVIEW_EXCERPT, REVIEW_AUTHOR, REVIEW_SOURCE,
 		            REVIEW_DATE, REVIEW_URL, INTERNAL_REVIEW_URL, ARTIST_ID, CD_ID,
-		            SONG_ID, RATING, PERFORMANCE_RELATED, GENERAL, LAST_UPDATE
+		            SONG_ID, PRODUCT_ID, RATING, PERFORMANCE_RELATED, GENERAL, LAST_UPDATE
 		        ) VALUES (
 		            :text, :excerpt, :author, :source,
 		            :reviewDate, :url, :internalReviewUrl, :artistId, :cdId,
-		            :songId, :rating, :performanceRelated, :general, SYSDATE()
+		            :songId, :productId, :rating, :performanceRelated, :general, SYSDATE()
 		        )';
 
 		$stmt = $this->db->prepare($sql);
@@ -184,6 +189,7 @@ class ReviewRepository
 		               ARTIST_ID = :artistId,
 		               CD_ID = :cdId,
 		               SONG_ID = :songId,
+		               PRODUCT_ID = :productId,
 		               RATING = :rating,
 		               PERFORMANCE_RELATED = :performanceRelated,
 		               GENERAL = :general,
@@ -240,6 +246,7 @@ class ReviewRepository
 			':artistId' => $entity->artistId,
 			':cdId' => $entity->cdId,
 			':songId' => $entity->songId,
+			':productId' => $entity->productId,
 			':rating' => $entity->rating,
 			':performanceRelated' => $entity->performanceRelated ? 1 : 0,
 			':general' => $entity->general ? 1 : 0,
